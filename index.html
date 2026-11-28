@@ -1,0 +1,311 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Full Adder Simulator</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #0b1120;
+    font-family: Arial, sans-serif;
+    color: #e2e8f0;
+    padding: 20px;
+}
+
+.container {
+    width: 100%;
+    max-width: 650px;
+    background: #151f32;
+    border: 1px solid #29364d;
+    border-radius: 16px;
+    padding: 30px;
+}
+
+h1 {
+    text-align: center;
+    color: white;
+    font-size: 26px;
+    margin-bottom: 30px;
+}
+
+h2 {
+    font-size: 18px;
+    margin-bottom: 20px;
+}
+
+.inputs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+}
+
+.input-box, .output-box {
+    background: #0d1729;
+    border: 1px solid #29364d;
+    border-radius: 10px;
+    padding: 20px 10px;
+    text-align: center;
+}
+
+.input-box span, .output-box span {
+    display: block;
+    color: #94a3b8;
+    font-size: 13px;
+    margin-bottom: 15px;
+}
+
+.switch {
+    width: 65px;
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    background: #334155;
+    color: white;
+    font-size: 22px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.switch.active {
+    background: #2563eb;
+}
+
+.outputs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    margin-top: 25px;
+}
+
+.output-box strong {
+    font-size: 36px;
+    color: #38bdf8;
+}
+
+.formula {
+    text-align: center;
+    margin-top: 25px;
+    color: #94a3b8;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+@media (max-width: 450px) {
+    .container {
+        padding: 20px 14px;
+    }
+
+    .inputs {
+        gap: 8px;
+    }
+
+    .input-box {
+        padding: 15px 5px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Full Adder Simulator</h1>
+
+    <h2>Input Variables</h2>
+
+    <div class="inputs">
+
+        <div class="input-box">
+            <span>INPUT A</span>
+            <button class="switch" id="A"
+                onclick="toggleInput('A')">0</button>
+        </div>
+
+        <div class="input-box">
+            <span>INPUT B</span>
+            <button class="switch" id="B"
+                onclick="toggleInput('B')">0</button>
+        </div>
+
+        <div class="input-box">
+            <span>CARRY IN</span>
+            <button class="switch" id="Cin"
+                onclick="toggleInput('Cin')">0</button>
+        </div>
+
+    </div>
+
+    <h2 style="margin-top: 30px;">Output Variables</h2>
+
+    <div class="outputs">
+
+        <div class="output-box">
+            <span>SUM</span>
+            <strong id="sum">0</strong>
+        </div>
+
+        <div class="output-box">
+            <span>CARRY OUT</span>
+            <strong id="carry">0</strong>
+        </div>
+
+    </div>
+
+    <div class="formula">
+        Sum = A ⊕ B ⊕ Cin<br>
+        Carry = AB + ACin + BCin
+    </div>
+
+</div>
+
+<script>
+
+// =================================
+// STACK DATA STRUCTURE IMPLEMENTATION
+// =================================
+
+let stack = [];
+
+// PUSH: Insert an element into the stack
+function push(element) {
+    stack.push(element);
+}
+
+// POP: Remove the top element
+function pop() {
+    if (isEmpty()) {
+        return null;
+    }
+
+    return stack.pop();
+}
+
+// PEEK: Get the top element
+function peek() {
+    if (isEmpty()) {
+        return null;
+    }
+
+    return stack[stack.length - 1];
+}
+
+// ISEMPTY: Check whether stack is empty
+function isEmpty() {
+    return stack.length === 0;
+}
+
+
+// =================================
+// FULL ADDER IMPLEMENTATION
+// =================================
+
+let A = 0;
+let B = 0;
+let Cin = 0;
+
+
+// Toggle input values
+function toggleInput(input) {
+
+    if (input === "A") {
+        A = 1 - A;
+    }
+
+    else if (input === "B") {
+        B = 1 - B;
+    }
+
+    else if (input === "Cin") {
+        Cin = 1 - Cin;
+    }
+
+    updateInputs();
+
+    // Store current input state in Stack
+    push({
+        A: A,
+        B: B,
+        Cin: Cin
+    });
+
+    calculate();
+}
+
+
+// Update input buttons
+function updateInputs() {
+
+    let values = {
+        A: A,
+        B: B,
+        Cin: Cin
+    };
+
+    for (let key in values) {
+
+        let button = document.getElementById(key);
+
+        button.textContent = values[key];
+
+        button.classList.toggle(
+            "active",
+            values[key] === 1
+        );
+    }
+}
+
+
+// Calculate Full Adder outputs
+function calculate() {
+
+    // Get the latest input state using PEEK
+    let current = peek();
+
+    if (current === null) {
+        current = {
+            A: A,
+            B: B,
+            Cin: Cin
+        };
+    }
+
+    let total = current.A + current.B + current.Cin;
+
+    let sum = total % 2;
+
+    let carry = Math.floor(total / 2);
+
+    document.getElementById("sum").textContent = sum;
+
+    document.getElementById("carry").textContent = carry;
+}
+
+
+// Initialize Stack with initial input state
+push({
+    A: A,
+    B: B,
+    Cin: Cin
+});
+
+updateInputs();
+calculate();
+
+</script>
+
+</body>
+</html>
